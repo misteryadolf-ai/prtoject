@@ -12,6 +12,8 @@ git -C "$REPO_DIR" config core.fileMode false 2>/dev/null || true
 DRY=0; UPDATE=0; FORCE=0
 for a in "$@"; do case "$a" in --dry-run) DRY=1;; --update) UPDATE=1;; --force) FORCE=1;; esac; done
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/$PROJECT_NAME"
+# у каждой системы своя папка конфигов (как у AngelOS: ~/.config-angelos), чтобы не драться за ~/.config
+KCFG="$HOME/.config-$PROJECT_NAME"
 run() { if ((DRY)); then echo "[dry-run] $*"; else "$@"; fi; }
 yn() { local a; read -rp "$1 [y/N] " a; [[ "$a" =~ ^[YyДд] ]]; }
 
@@ -69,10 +71,48 @@ link() {
 SKIPPED=0
 for d in "$REPO_DIR"/config/*/; do
   [[ -d "$d" ]] || continue
-  link "${d%/}" "$HOME/.config/$(basename "$d")"
+  link "${d%/}" "$KCFG/$(basename "$d")"
 done
 # команда управления: kaze update / check / version
 link "$REPO_DIR/scripts/cli.sh" "$HOME/.local/bin/$PROJECT_NAME"
+
+# --- стартовый конфиг niri: если своего ещё нет, берём стандартный для установленной версии ---
+if [[ ! -e "$KCFG/niri/config.kdl" && -f /usr/share/doc/niri/default-config.kdl ]]; then
+  run mkdir -p "$KCFG/niri"
+  run cp /usr/share/doc/niri/default-config.kdl "$KCFG/niri/config.kdl"
+  t seed_niri; echo
+fi
+
+# --- скрипт запуска сессии (как start-angelos, но со своей папкой конфигов) ---
+START="$HOME/.local/bin/start-$PROJECT_NAME"
+if [[ ! -e "$START" ]]; then
+  run mkdir -p "$HOME/.local/bin"
+  if ((DRY)); then echo "[dry-run] create $START"; else
+    cat > "$START" <<EOS
+#!/bin/sh
+export XDG_CONFIG_HOME="\$HOME/.config-$PROJECT_NAME"
+systemctl --user import-environment XDG_CONFIG_HOME
+exec niri-session
+EOS
+    chmod +x "$START"
+  fi
+fi
+
+# --- запись в меню входа (нужен sudo, спрашиваем) ---
+SESSION_FILE="/usr/share/wayland-sessions/niri-$PROJECT_NAME.desktop"
+if ((!UPDATE)) && [[ ! -e "$SESSION_FILE" ]] && yn "$(t session_ask)"; then
+  if ((DRY)); then echo "[dry-run] sudo tee $SESSION_FILE"; else
+    sudo tee "$SESSION_FILE" >/dev/null <<EOS
+[Desktop Entry]
+Name=Niri ($PROJECT_NAME)
+Comment=$PROJECT_NAME desktop on Niri
+Exec=$START
+Type=Application
+DesktopNames=niri
+EOS
+    t session_done; echo
+  fi
+fi
 
 # --- обои (опционально, только при первой установке) ---
 if ((!UPDATE)) && [[ -d "$REPO_DIR/wallpapers" ]] && yn "$(t ask_wall)"; then

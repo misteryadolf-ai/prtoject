@@ -13,6 +13,8 @@ stage/00-baseline
 - [ ] install.sh проверен на чистой VM CachyOS
 
 ## Принятые решения
+- Профили разделены через XDG_CONFIG_HOME (см. CLAUDE.md). Меню входа: niri.desktop и weston.desktop убраны владельцем через NoExtract в /etc/pacman.conf
+- Стартовый конфиг niri берётся из /usr/share/doc/niri/default-config.kdl, дальше правим (раскладки us/ru/ua)
 - Дистрибутив: CachyOS, WM: niri, терминал: kitty
 - Обновление: команда kaze update (git pull --ff-only + install.sh --update), автообновление молча НЕ делаем; позже — уведомление «есть обновление»
 - Установка: bootstrap.sh -> git clone (sparse) -> install.sh
