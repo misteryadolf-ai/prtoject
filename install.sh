@@ -71,7 +71,7 @@ for d in "$REPO_DIR"/config/*/; do
   [[ -d "$d" ]] || continue
   link "${d%/}" "$HOME/.config/$(basename "$d")"
 done
-# команда управления: NAME update / check / version
+# команда управления: kaze update / check / version
 link "$REPO_DIR/scripts/cli.sh" "$HOME/.local/bin/$PROJECT_NAME"
 
 # --- обои (опционально, только при первой установке) ---

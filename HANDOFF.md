@@ -14,7 +14,7 @@ stage/00-baseline
 
 ## Принятые решения
 - Дистрибутив: CachyOS, WM: niri, терминал: kitty
-- Обновление: команда NAME update (git pull --ff-only + install.sh --update), автообновление молча НЕ делаем; позже — уведомление «есть обновление»
+- Обновление: команда kaze update (git pull --ff-only + install.sh --update), автообновление молча НЕ делаем; позже — уведомление «есть обновление»
 - Установка: bootstrap.sh -> git clone (sparse) -> install.sh
 - Язык установщика: ru/en, выбирается в начале (меню со стрелками, lib/menu.sh)
 - Установщик спрашивает шелл (fish/zsh/bash) и терминал (kitty/foot/alacritty)
